@@ -17,6 +17,7 @@ def digest_url(url):
     hash = hashlib.sha256()
     start = True
     for line in req.iter_lines():
+        # ord(',') = 44
         if start and line[0] == 44:
             continue
         start = False
