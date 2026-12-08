@@ -5,17 +5,23 @@ from urllib.parse import urlsplit,urlunsplit
 import datetime
 import hashlib
 
-
 def download(url, file):
-    digest = ''
     with open(file, 'wb') as f:
         r = requests.get(url)
         f.write( r.content )
-        digest = hashlib.sha256(r.content).hexdigest()
-    return digest
 
 def digest_url(url):
-    return hashlib.sha256(requests.get(url).content).hexdigest()
+    req = requests.get(url)
+    req.raise_for_status()
+
+    hash = hashlib.sha256()
+    start = True
+    for line in req.iter_lines():
+        if start and line[0] == 44:
+            continue
+        start = False
+        hash.update(line)
+    return hash.hexdigest()
 
 
 def convert(url):
@@ -31,12 +37,12 @@ r         = requests.get('https://sites.google.com/view/agilitycpcportugal/p%C3%
 soup      = BeautifulSoup(r.text,features="lxml")
 curr_link = soup.find_all(attrs={'aria-label':'Licenças'})[1]['href']
 
-if prev['link'] != curr_link or digest_url(convert(curr_link)) != prev['digest']:
+if prev['link'] != curr_link or (digest := digest_url(convert(curr_link))) != prev['digest']:
     print("AVISO: Novo ficheiro de licencas!!")
     print()
     print(curr_link)
     
-    digest = download(convert(curr_link), f'licenses-{datetime.date.today()}.csv')
+    download(convert(curr_link), f'licenses-{datetime.date.today()}.csv')
     with open('licenses_link.json','w') as f:
         prev['link'] = curr_link
         prev['digest'] = digest
