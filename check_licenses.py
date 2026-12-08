@@ -31,23 +31,25 @@ def convert(url):
     return urlunsplit(u)
 
 
-with open('licenses_link.json') as f:
-    prev = json.load(f)
+if __name__ == '__main__':
+    with open('licenses_link.json') as f:
+        prev = json.load(f)
 
-r         = requests.get('https://sites.google.com/view/agilitycpcportugal/p%C3%A1gina-inicial')
-soup      = BeautifulSoup(r.text,features="lxml")
-curr_link = soup.find_all(attrs={'aria-label':'Licenças'})[1]['href']
 
-if prev['link'] != curr_link or (digest := digest_url(convert(curr_link))) != prev['digest']:
-    print("AVISO: Novo ficheiro de licencas!!")
-    print()
-    print(curr_link)
-    
-    download(convert(curr_link), f'licenses-{datetime.date.today()}.csv')
-    with open('licenses_link.json','w') as f:
-        prev['link'] = curr_link
-        prev['digest'] = digest
-        json.dump(prev, f, indent=2)
+    r         = requests.get('https://sites.google.com/view/agilitycpcportugal/p%C3%A1gina-inicial')
+    soup      = BeautifulSoup(r.text,features="lxml")
+    curr_link = soup.find_all(attrs={'aria-label':'Licenças'})[1]['href']
+
+    if prev['link'] != curr_link or (digest := digest_url(convert(curr_link))) != prev['digest']:
+        print("AVISO: Novo ficheiro de licencas!!")
+        print()
+        print(curr_link)
+        
+        download(convert(curr_link), f'licenses-{datetime.date.today()}.csv')
+        with open('licenses_link.json','w') as f:
+            prev['link'] = curr_link
+            prev['digest'] = digest
+            json.dump(prev, f, indent=2)
 
 
 
