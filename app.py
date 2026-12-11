@@ -6,6 +6,8 @@ import flow_validator
 import csv
 import codecs
 import tempfile
+import hashlib
+
 
 app = Flask(__name__)
 
@@ -21,4 +23,9 @@ def validate():
     
     bad, warn, good, ignored =  flow_validator.validate(flow_validator.parse_flow(tf.name))
     return render_template('validate.html', good=good, bad=bad,warn=warn, ignored=ignored)
+
+@app.get("/licenses")
+def licences():
+    with open("licencas.csv", "rb") as f:
+       return hashlib.sha256(f.read()).hexdigest()
 
